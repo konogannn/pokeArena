@@ -1,4 +1,6 @@
+#ifndef _WIN32
 #define _POSIX_C_SOURCE 200809L
+#endif
 
 #include "color.h"
 #include "type.h"
@@ -6,18 +8,46 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#ifdef _WIN32
+#include <io.h>
+#include <windows.h>
+#ifndef ENABLE_VIRTUAL_TERMINAL_PROCESSING
+#define ENABLE_VIRTUAL_TERMINAL_PROCESSING 0x0004
+#endif
+#else
 #include <time.h>
 #include <unistd.h>
+#endif
 
 int color_is_supported(void)
 {
     const char *no_color = getenv("NO_COLOR");
-    const char *term = getenv("TERM");
 
     if (no_color && no_color[0] != '\0')
     {
         return 0;
     }
+
+#ifdef _WIN32
+    if (!_isatty(_fileno(stdout)))
+    {
+        return 0;
+    }
+    HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
+    DWORD mode = 0;
+    if (hOut == INVALID_HANDLE_VALUE || !GetConsoleMode(hOut, &mode))
+    {
+        return 0;
+    }
+    if ((mode & ENABLE_VIRTUAL_TERMINAL_PROCESSING) == 0 &&
+        !SetConsoleMode(hOut, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING))
+    {
+        return 0;
+    }
+    return 1;
+#else
+    const char *term = getenv("TERM");
     if (!isatty(fileno(stdout)))
     {
         return 0;
@@ -27,6 +57,7 @@ int color_is_supported(void)
         return 0;
     }
     return 1;
+#endif
 }
 
 const char *color_code(const char *ansi)
@@ -84,10 +115,14 @@ void sleep_ms(int ms)
         return;
     }
 
+#ifdef _WIN32
+    Sleep((DWORD)ms);
+#else
     struct timespec ts;
     ts.tv_sec = (time_t)(ms / 1000);
     ts.tv_nsec = (long)(ms % 1000) * 1000000L;
     nanosleep(&ts, NULL);
+#endif
 }
 
 void print_slow(const char *ansi, const char *text, int delay_ms)

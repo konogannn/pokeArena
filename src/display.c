@@ -23,14 +23,14 @@ static const char *status_color(enum Status status)
 {
     switch (status)
     {
-        case STATUS_POISON:
-            return ANSI_MAGENTA;
-        case STATUS_BURN:
-            return ANSI_RED;
-        case STATUS_PARALYSIS:
-            return ANSI_YELLOW;
-        default:
-            return ANSI_RESET;
+    case STATUS_POISON:
+        return ANSI_MAGENTA;
+    case STATUS_BURN:
+        return ANSI_RED;
+    case STATUS_PARALYSIS:
+        return ANSI_YELLOW;
+    default:
+        return ANSI_RESET;
     }
 }
 
@@ -177,7 +177,7 @@ void animate_hp_change(const Pokemon *pokemon, int old_hp, int new_hp)
     printf("\n");
 }
 
-int ui_read_int_choice(const char *prompt, int min, int max)
+static int ui_read_int_choice(const char *prompt, int min, int max)
 {
     char line[DISPLAY_INPUT_MAX];
 
@@ -197,8 +197,8 @@ int ui_read_int_choice(const char *prompt, int min, int max)
     }
 }
 
-int ui_prompt_battle_action_for(const char *label, int turn,
-                                const Pokemon *self, const Pokemon *foe)
+int ui_prompt_battle_action_for(const char *label, int turn, const Pokemon *self,
+                                const Pokemon *foe)
 {
     if (label)
     {

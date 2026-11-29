@@ -103,16 +103,14 @@ int report_write_file(const char *path, const BattleReport *report)
 
     if (report->total_battles > 0)
     {
-        int shown = report->total_battles < REPORT_MAX_BATTLES
-                        ? report->total_battles
-                        : REPORT_MAX_BATTLES;
+        int shown =
+            report->total_battles < REPORT_MAX_BATTLES ? report->total_battles : REPORT_MAX_BATTLES;
         fprintf(fp, "\nBattle Log:\n");
         for (int i = 0; i < shown; i++)
         {
             const BattleRecord *rec = &report->records[i];
-            fprintf(fp, "  #%d %-28s | %-7s | Turns: %2d | Dmg: %4d/%-4d | KO: %d/%d\n",
-                    i + 1, rec->label, rec->outcome, rec->turns,
-                    rec->damage_dealt, rec->damage_taken,
+            fprintf(fp, "  #%d %-28s | %-7s | Turns: %2d | Dmg: %4d/%-4d | KO: %d/%d\n", i + 1,
+                    rec->label, rec->outcome, rec->turns, rec->damage_dealt, rec->damage_taken,
                     rec->kos_inflicted, rec->kos_suffered);
         }
     }

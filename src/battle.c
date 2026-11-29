@@ -34,8 +34,8 @@ int calculate_damage(Pokemon attacker, Pokemon defender, Move move)
 
     double stab = (move.type == attacker.type) ? 1.5 : 1.0;
     int def = defender.defense > 0 ? defender.defense : 1;
-    double raw = ((double)move.power * ((double)attacker.attack / (double)def) * 0.5 + 2.0) *
-                 mult * stab;
+    double raw =
+        ((double)move.power * ((double)attacker.attack / (double)def) * 0.5 + 2.0) * mult * stab;
     int damage = (int)raw;
 
     return damage < 1 ? 1 : damage;
@@ -124,8 +124,8 @@ static int execute_attack_tracked(Pokemon *attacker, Pokemon *defender, Move mov
 
     if (attacker->status == STATUS_PARALYSIS && rand() % 4 == 0)
     {
-        printf("%s%s is paralyzed and can't move!%s\n",
-               color_code(ANSI_YELLOW), attacker->name, color_code(ANSI_RESET));
+        printf("%s%s is paralyzed and can't move!%s\n", color_code(ANSI_YELLOW), attacker->name,
+               color_code(ANSI_RESET));
         return 0;
     }
 
@@ -205,11 +205,6 @@ static int execute_attack_tracked(Pokemon *attacker, Pokemon *defender, Move mov
     return damage;
 }
 
-void execute_attack(Pokemon *attacker, Pokemon *defender, Move move)
-{
-    execute_attack_tracked(attacker, defender, move, NULL);
-}
-
 static int find_next_alive(const Team *team)
 {
     for (int i = 0; i < team->count; i++)
@@ -246,8 +241,8 @@ static int player_goes_first(const Pokemon *player, const Pokemon *opponent)
     return rand() % 2 == 0;
 }
 
-static void resolve_attacks(Battle *battle, Pokemon *player, Move player_move,
-                            Pokemon *opponent, Move opponent_move)
+static void resolve_attacks(Battle *battle, Pokemon *player, Move player_move, Pokemon *opponent,
+                            Move opponent_move)
 {
     int ko = 0;
 
@@ -275,13 +270,13 @@ static void resolve_attacks(Battle *battle, Pokemon *player, Move player_move,
 
 static void handle_fainted(Battle *battle)
 {
-    Pokemon *player = &battle->player_team.pokemons[battle->player_active];
-    Pokemon *opponent = &battle->opponent_team.pokemons[battle->opponent_active];
+    const Pokemon *player = &battle->player_team.pokemons[battle->player_active];
+    const Pokemon *opponent = &battle->opponent_team.pokemons[battle->opponent_active];
 
     if (!is_pokemon_alive(*player) && !is_team_defeated(battle->player_team))
     {
-        int idx = ui_prompt_switch_for(battle->is_pvp ? "Player 1" : NULL,
-                                       &battle->player_team, battle->player_active);
+        int idx = ui_prompt_switch_for(battle->is_pvp ? "Player 1" : NULL, &battle->player_team,
+                                       battle->player_active);
         if (idx < 0)
         {
             battle->forfeited = 1;
@@ -296,8 +291,8 @@ static void handle_fainted(Battle *battle)
     {
         if (battle->is_pvp)
         {
-            int idx = ui_prompt_switch_for("Player 2",
-                                           &battle->opponent_team, battle->opponent_active);
+            int idx =
+                ui_prompt_switch_for("Player 2", &battle->opponent_team, battle->opponent_active);
             if (idx < 0)
             {
                 battle->forfeited = 1;
@@ -343,10 +338,8 @@ static void apply_end_turn_status(Pokemon *pokemon, int *dmg_acc, int *ko_acc)
         pokemon->hp = 0;
     }
     *dmg_acc += dmg;
-    printf("%s is hurt by %s (-%d HP, %d/%d HP)!\n",
-           pokemon->name,
-           pokemon->status == STATUS_POISON ? "poison" : "burn",
-           dmg, pokemon->hp, pokemon->max_hp);
+    printf("%s is hurt by %s (-%d HP, %d/%d HP)!\n", pokemon->name,
+           pokemon->status == STATUS_POISON ? "poison" : "burn", dmg, pokemon->hp, pokemon->max_hp);
     if (!is_pokemon_alive(*pokemon))
     {
         (*ko_acc)++;
@@ -364,10 +357,10 @@ static Move move_from_prompt(const Pokemon *pokemon, int move_idx)
     return pokemon->moves[move_idx];
 }
 
-static int prompt_pvp_player(const char *label, Team *team, int *active_idx,
-                             const Pokemon *foe, Move *out_move)
+static int prompt_pvp_player(const char *label, Team *team, int *active_idx, const Pokemon *foe,
+                             Move *out_move)
 {
-    Pokemon *self = &team->pokemons[*active_idx];
+    const Pokemon *self = &team->pokemons[*active_idx];
     int action = ui_prompt_battle_action_for(label, 0, self, foe);
 
     if (action < 0 || action == 3)
@@ -402,9 +395,9 @@ static void execute_pvp_turn(Battle *battle)
     memset(&p2_move, 0, sizeof(p2_move));
 
     printf("\n%s=== Turn %d ===%s\n", color_code(ANSI_CYAN), battle->turn, color_code(ANSI_RESET));
-    int act1 = prompt_pvp_player("Player 1", &battle->player_team, &battle->player_active,
-                                 &battle->opponent_team.pokemons[battle->opponent_active],
-                                 &p1_move);
+    int act1 =
+        prompt_pvp_player("Player 1", &battle->player_team, &battle->player_active,
+                          &battle->opponent_team.pokemons[battle->opponent_active], &p1_move);
     if (act1 == 3)
     {
         battle->forfeited = 1;
@@ -413,8 +406,7 @@ static void execute_pvp_turn(Battle *battle)
     }
 
     int act2 = prompt_pvp_player("Player 2", &battle->opponent_team, &battle->opponent_active,
-                                 &battle->player_team.pokemons[battle->player_active],
-                                 &p2_move);
+                                 &battle->player_team.pokemons[battle->player_active], &p2_move);
     if (act2 == 3)
     {
         battle->forfeited = 1;
@@ -448,7 +440,7 @@ static void execute_pvp_turn(Battle *battle)
     handle_fainted(battle);
 }
 
-void execute_turn(Battle *battle)
+static void execute_turn(Battle *battle)
 {
     if (!battle)
     {
@@ -482,8 +474,8 @@ void execute_turn(Battle *battle)
             return;
         }
         Move chosen = move_from_prompt(player, move_idx);
-        int ai_sw = ai_should_switch(&battle->opponent_team, battle->opponent_active,
-                                     player, (enum AiDifficulty)battle->difficulty);
+        int ai_sw = ai_should_switch(&battle->opponent_team, battle->opponent_active, player,
+                                     (enum AiDifficulty)battle->difficulty);
         if (ai_sw >= 0)
         {
             printf("Opponent withdrew %s!\n", opponent->name);
@@ -543,7 +535,8 @@ void start_battle(Battle *battle)
     if (battle->is_pvp)
     {
         printf("\n=== Local PvP Battle Start! ===\n");
-        printf("Player 1 sends out %s!\n", battle->player_team.pokemons[battle->player_active].name);
+        printf("Player 1 sends out %s!\n",
+               battle->player_team.pokemons[battle->player_active].name);
         printf("Player 2 sends out %s!\n",
                battle->opponent_team.pokemons[battle->opponent_active].name);
     }
@@ -556,8 +549,7 @@ void start_battle(Battle *battle)
                battle->opponent_team.pokemons[battle->opponent_active].name);
     }
 
-    while (!battle->forfeited &&
-           !is_team_defeated(battle->player_team) &&
+    while (!battle->forfeited && !is_team_defeated(battle->player_team) &&
            !is_team_defeated(battle->opponent_team))
     {
         battle->turn++;
@@ -569,8 +561,8 @@ void start_battle(Battle *battle)
     {
         if (battle->forfeited)
         {
-            printf("Player %d forfeited! Player %d wins!\n",
-                   battle->forfeited_player, battle->forfeited_player == 1 ? 2 : 1);
+            printf("Player %d forfeited! Player %d wins!\n", battle->forfeited_player,
+                   battle->forfeited_player == 1 ? 2 : 1);
         }
         else if (is_team_defeated(battle->player_team))
         {

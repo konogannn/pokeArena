@@ -1,0 +1,58 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            name: pokeArena-linux-x64
+            bin: pokeArena
+          - os: macos-latest
+            name: pokeArena-macos
+            bin: pokeArena
+          - os: windows-latest
+            name: pokeArena-windows-x64
+            bin: pokeArena.exe
+
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build (Linux/macOS)
+        if: runner.os != 'Windows'
+        run: make CC=gcc
+
+      - name: Build (Windows MinGW)
+        if: runner.os == 'Windows'
+        run: gcc -std=c99 -O2 -Iinclude src/*.c -static -o pokeArena.exe
+
+      - name: Package archive (Linux/macOS)
+        if: runner.os != 'Windows'
+        run: |
+          mkdir -p dist
+          cp ${{ matrix.bin }} dist/
+          cp -r data dist/
+          cd dist && zip -r ../${{ matrix.name }}.zip .
+
+      - name: Package archive (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item ${{ matrix.bin }} dist/
+          Copy-Item -Recurse data dist/
+          Compress-Archive -Path dist/* -DestinationPath ${{ matrix.name }}.zip
+
+      - name: Upload to Release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: ${{ matrix.name }}.zip

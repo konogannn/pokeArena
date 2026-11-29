@@ -231,8 +231,8 @@ static enum AiDifficulty parse_difficulty(const char *arg)
     return AI_MEDIUM;
 }
 
-static void cmd_battle(const Pokemon *pokedex, int pokedex_count, Team *team,
-                       const char *arg, BattleReport *report)
+static void cmd_battle(const Pokemon *pokedex, int pokedex_count, Team *team, const char *arg,
+                       BattleReport *report)
 {
     if (!is_team_valid(*team) || is_team_defeated(*team))
     {
@@ -281,7 +281,8 @@ static void cmd_pvp(Team teams[2], BattleReport *report)
     }
     if (!is_team_valid(teams[1]) || is_team_defeated(teams[1]))
     {
-        fprintf(stderr, "ui: Player 2 needs 1-6 healthy Pokemon (use 'player 2' then 'add'/'autofill')\n");
+        fprintf(stderr,
+                "ui: Player 2 needs 1-6 healthy Pokemon (use 'player 2' then 'add'/'autofill')\n");
         return;
     }
 
@@ -351,12 +352,12 @@ static void cmd_load_moves(Move **moves, int *move_count, const char *arg)
     free_moves(*moves);
     *moves = loaded;
     *move_count = new_count;
-    printf("%sLoaded %d custom move(s) from '%s'.%s\n",
-           color_code(ANSI_GREEN), new_count, arg, color_code(ANSI_RESET));
+    printf("%sLoaded %d custom move(s) from '%s'.%s\n", color_code(ANSI_GREEN), new_count, arg,
+           color_code(ANSI_RESET));
 }
 
-static void cmd_load_pokemon(Pokemon **pokedex, int *pokedex_count,
-                             const Move *moves, int move_count, const char *arg)
+static void cmd_load_pokemon(Pokemon **pokedex, int *pokedex_count, const Move *moves,
+                             int move_count, const char *arg)
 {
     if (!arg || *arg == '\0')
     {
@@ -373,14 +374,13 @@ static void cmd_load_pokemon(Pokemon **pokedex, int *pokedex_count,
     free_pokemons(*pokedex);
     *pokedex = loaded;
     *pokedex_count = new_count;
-    printf("%sLoaded %d custom Pokemon from '%s'.%s\n",
-           color_code(ANSI_GREEN), new_count, arg, color_code(ANSI_RESET));
+    printf("%sLoaded %d custom Pokemon from '%s'.%s\n", color_code(ANSI_GREEN), new_count, arg,
+           color_code(ANSI_RESET));
 }
 
 static int handle_command(const char *cmd, char *arg, Pokemon **pokedex, int *pokedex_count,
-                          Move **moves, int *move_count, Team teams[2],
-                          int *active_player, int *p2_enabled,
-                          int *badges_mask, BattleReport *report)
+                          Move **moves, int *move_count, Team teams[2], int *active_player,
+                          int *p2_enabled, int *badges_mask, BattleReport *report)
 {
     if (strcmp(cmd, "quit") == 0 || strcmp(cmd, "exit") == 0 || strcmp(cmd, "q") == 0)
     {
@@ -483,8 +483,8 @@ static int handle_command(const char *cmd, char *arg, Pokemon **pokedex, int *po
     return 0;
 }
 
-void run_game_loop(Pokemon **pokedex, int *pokedex_count, Move **moves, int *move_count,
-                   Team *team, BattleReport *report)
+void run_game_loop(Pokemon **pokedex, int *pokedex_count, Move **moves, int *move_count, Team *team,
+                   BattleReport *report)
 {
     char line[UI_INPUT_MAX];
     int badges_mask = 0;
@@ -505,15 +505,15 @@ void run_game_loop(Pokemon **pokedex, int *pokedex_count, Move **moves, int *mov
            color_code(ANSI_RESET));
     printf("%s+--------------------------------------+%s\n", color_code(ANSI_CYAN),
            color_code(ANSI_RESET));
-    printf("Loaded %d Pokemon and %d moves. Type '%shelp%s' to begin.\n",
-           *pokedex_count, *move_count, color_code(ANSI_CYAN), color_code(ANSI_RESET));
+    printf("Loaded %d Pokemon and %d moves. Type '%shelp%s' to begin.\n", *pokedex_count,
+           *move_count, color_code(ANSI_CYAN), color_code(ANSI_RESET));
 
     while (1)
     {
         if (p2_enabled)
         {
-            printf("%sPokeArena [P%d %d/6]> %s", color_code(ANSI_BOLD),
-                   active_player + 1, teams[active_player].count, color_code(ANSI_RESET));
+            printf("%sPokeArena [P%d %d/6]> %s", color_code(ANSI_BOLD), active_player + 1,
+                   teams[active_player].count, color_code(ANSI_RESET));
         }
         else
         {
@@ -527,7 +527,7 @@ void run_game_loop(Pokemon **pokedex, int *pokedex_count, Move **moves, int *mov
         }
 
         char *arg = NULL;
-        char *cmd = split_word(line, &arg);
+        const char *cmd = split_word(line, &arg);
         if (*cmd == '\0')
         {
             continue;
